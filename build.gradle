@@ -1,1 +1,22 @@
-plugins { id 'com.android.application' version '8.7.3' apply false }
+plugins { id 'com.android.application' }
+def build = (System.getenv('BUILD_NUMBER') ?: '1').toInteger()
+android {
+    namespace 'gevo.bops.sharkart'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'gevo.bops.sharkart'
+        minSdk 21
+        targetSdk 34
+        versionCode build
+        versionName "1.0.${build}"
+    }
+    signingConfigs {
+        release {
+            storeFile file('release.jks')
+            storePassword System.getenv('KEY_PASSWORD')
+            keyAlias 'bops'
+            keyPassword System.getenv('KEY_PASSWORD')
+        }
+    }
+    buildTypes { release { signingConfig signingConfigs.release } }
+}
