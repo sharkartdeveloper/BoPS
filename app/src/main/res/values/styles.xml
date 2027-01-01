@@ -1,5 +1,5 @@
 <resources>
-    <color name="bg">#14142A</color>
+    <color name="bg">#000000</color>
     <style name="App" parent="android:Theme.Material.NoActionBar.Fullscreen">
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="27" xmlns:tools="http://schemas.android.com/tools">shortEdges</item>
