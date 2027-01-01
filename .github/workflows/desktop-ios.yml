@@ -1,0 +1,45 @@
+name: Build PC Linux iPhone
+on: workflow_dispatch
+permissions:
+  contents: write
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: |
+          TAG=$(gh release view --json tagName -q .tagName)
+          npm install
+          npm version ${TAG#v} --no-git-tag-version --allow-same-version
+          npx electron-builder --publish never
+          shopt -s nullglob
+          gh release upload $TAG dist/BoPS-* --clobber
+  ios:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          TAG=$(gh release view --json tagName -q .tagName)
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild -project BoPS.xcodeproj -scheme BoPS -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO MARKETING_VERSION=${TAG#v} CURRENT_PROJECT_VERSION=$GITHUB_RUN_NUMBER build
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/BoPS.app Payload/
+          zip -r BoPS-${TAG#v}-iPhone-unsigned.ipa Payload
+          gh release upload $TAG BoPS-*.ipa --clobber
