@@ -2,6 +2,7 @@
   "name": "bops", "version": "1.0.1", "main": "main.js",
   "description": "Battle of Primordial Space",
   "homepage": "https://bopssharkart.blogspot.com/",
+  "repository": "https://github.com/sharkartdeveloper/BoPS",
   "author": { "name": "SharkArt.evo", "email": "sharkartdeveloper@users.noreply.github.com" },
   "devDependencies": { "electron": "33.2.1", "electron-builder": "25.1.8" },
   "build": {
