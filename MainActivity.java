@@ -3,6 +3,9 @@ package gevo.bops.sharkart;
 import android.app.*;
 import android.content.*;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.*;
 import android.view.*;
@@ -19,7 +22,6 @@ public class MainActivity extends Activity {
     final Handler ui = new Handler(Looper.getMainLooper());
     WebView web;
     FrameLayout root;
-    AlertDialog exitDialog;
     boolean splashDone, failed;
     String newVersion;
 
@@ -140,11 +142,76 @@ public class MainActivity extends Activity {
                 .setNegativeButton("Keluar", (d, w) -> finish()).show();
     }
 
+    Dialog exitPopup;
+
     void confirmExit() {
-        if (exitDialog != null && exitDialog.isShowing()) return;
-        exitDialog = new AlertDialog.Builder(this).setTitle("Keluar").setMessage("Yakin ingin keluar?")
-                .setPositiveButton("Ya", (d, w) -> finish())
-                .setNegativeButton("Tidak", null).show();
+        if (exitPopup != null && exitPopup.isShowing()) return;
+        exitPopup = new Dialog(this);
+        exitPopup.requestWindowFeature(Window.FEATURE_NO_TITLE);
+
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(24), dp(22), dp(24), dp(22));
+        panel.setBackground(box(0xF20F1530, 0xF21B1B4A, 0xFF2E5090, 24));
+
+        panel.addView(label("KELUAR GAME?", 20, Color.WHITE, true));
+        TextView info = label("Yakin ingin meninggalkan pertempuran?", 14, 0xFFA9B4CC, false);
+        info.setPadding(0, dp(10), 0, dp(20));
+        panel.addView(info);
+
+        LinearLayout row = new LinearLayout(this);
+        TextView stay = button("BATAL", 0xFF3D4C63, 0xFF334155);
+        stay.setOnClickListener(v -> exitPopup.dismiss());
+        TextView leave = button("KELUAR", 0xFFFDB54E, 0xFFE8890B);
+        leave.setOnClickListener(v -> finish());
+        LinearLayout.LayoutParams left = new LinearLayout.LayoutParams(0, dp(46), 1);
+        left.rightMargin = dp(12);
+        row.addView(stay, left);
+        row.addView(leave, new LinearLayout.LayoutParams(0, dp(46), 1));
+        panel.addView(row, new LinearLayout.LayoutParams(-1, -2));
+
+        exitPopup.setContentView(panel);
+        Window w = exitPopup.getWindow();
+        w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        w.setDimAmount(0.7f);
+        // tetap layar penuh saat pop up tampil
+        w.addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
+        exitPopup.show();
+        w.setLayout(dp(340), -2);
+        w.getDecorView().setSystemUiVisibility(getWindow().getDecorView().getSystemUiVisibility());
+        w.clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
+        panel.setScaleX(0.85f);
+        panel.setScaleY(0.85f);
+        panel.animate().scaleX(1f).scaleY(1f).setDuration(180).start();
+    }
+
+    int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
+
+    GradientDrawable box(int top, int bottom, int border, int radius) {
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{top, bottom});
+        g.setCornerRadius(dp(radius));
+        g.setStroke(dp(2), border);
+        return g;
+    }
+
+    TextView label(String text, int size, int color, boolean bold) {
+        TextView t = new TextView(this);
+        t.setText(text);
+        t.setTextSize(size);
+        t.setTextColor(color);
+        t.setGravity(Gravity.CENTER);
+        if (bold) {
+            t.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+            t.setLetterSpacing(0.08f);
+        }
+        return t;
+    }
+
+    TextView button(String text, int top, int bottom) {
+        TextView t = label(text, 15, Color.WHITE, true);
+        t.setBackground(box(top, bottom, bottom, 16));
+        t.setClickable(true);
+        return t;
     }
 
     @Override public void onBackPressed() {
