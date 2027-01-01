@@ -1,0 +1,13 @@
+{
+  "name": "bops", "version": "1.0.1", "main": "main.js",
+  "description": "Battle of Primordial Space",
+  "homepage": "https://bopssharkart.blogspot.com/",
+  "author": { "name": "SharkArt.evo", "email": "sharkartdeveloper@users.noreply.github.com" },
+  "devDependencies": { "electron": "33.2.1", "electron-builder": "25.1.8" },
+  "build": {
+    "appId": "gevo.bops.sharkart", "productName": "Battle of Primordial Space",
+    "files": ["main.js", "splash.html", "studio.png"],
+    "win": { "target": "nsis", "artifactName": "BoPS-${version}-Windows.exe" },
+    "linux": { "target": ["deb", "AppImage"], "category": "Game", "artifactName": "BoPS-${version}-Linux.${ext}" }
+  }
+}
